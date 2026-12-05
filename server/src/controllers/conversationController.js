@@ -18,7 +18,7 @@ export const getConversations = asyncHandler(async (req, res) => {
     isDeleted: { $ne: true },
   })
     .populate('participants', 'name avatar role isVerified')
-    .populate('listing', 'title price currency images isActive')
+    .populate('listing', 'title price currency images isActive seller')
     .populate('lastMessage')
     .sort({ updatedAt: -1 });
 
@@ -63,7 +63,7 @@ export const getOrCreateConversation = asyncHandler(async (req, res) => {
     listing: listingId,
   })
     .populate('participants', 'name avatar role isVerified')
-    .populate('listing', 'title price currency images isActive')
+    .populate('listing', 'title price currency images isActive seller')
     .populate('lastMessage');
 
   if (!conversation) {
@@ -73,7 +73,7 @@ export const getOrCreateConversation = asyncHandler(async (req, res) => {
     });
     conversation = await Conversation.findById(conversation._id)
       .populate('participants', 'name avatar role isVerified')
-      .populate('listing', 'title price currency images isActive');
+      .populate('listing', 'title price currency images isActive seller');
   }
 
   res.status(200).json({ success: true, data: conversation });

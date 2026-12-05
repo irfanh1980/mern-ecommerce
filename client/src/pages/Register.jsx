@@ -76,45 +76,51 @@ export default function Register() {
 
   if (registered) {
     return (
-      <div className="mx-auto max-w-md rounded-lg border bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-xl font-semibold">Verify your email</h2>
-        <div className="rounded border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800">
-          <p>{notice}</p>
-          <p className="mt-2 text-yellow-700">
-            Your account stays unverified until you open that link. Nothing is verified automatically.
-          </p>
-          {verificationLink && (
-            <p className="mt-3 text-xs">
-              <span className="block font-medium text-yellow-800">
-                Email delivery is not configured on the server - open this link to verify:
-              </span>
-              <a href={verificationLink} className="font-medium underline break-all">
-                {verificationLink}
-              </a>
-            </p>
-          )}
+      <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gray-50">
+        <div className="w-full max-w-md">
+          <div className="rounded-lg border bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-xl font-semibold">Verify your email</h2>
+            <div className="rounded border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800">
+              <p>{notice}</p>
+              <p className="mt-2 text-yellow-700">
+                Your account stays unverified until you open that link. Nothing is verified automatically.
+              </p>
+              {verificationLink && (
+                <p className="mt-3 text-xs">
+                  <span className="block font-medium text-yellow-800">
+                    Email delivery is not configured on the server - open this link to verify:
+                  </span>
+                  <a href={verificationLink} className="font-medium underline break-all">
+                    {verificationLink}
+                  </a>
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/my-profile')}
+              className="mt-5 w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            >
+              Go to my profile
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate('/my-profile')}
-          className="mt-5 w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-        >
-          Go to my profile
-        </button>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-lg border bg-white p-6 shadow-sm">
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
-      >
-        <span>&larr;</span> Back
-      </button>
-      <h2 className="mb-4 text-xl font-semibold">Register</h2>
+    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gray-50">
+      <div className="w-full max-w-md">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900"
+        >
+          <span>&larr;</span> Back
+        </button>
+        <div className="rounded-lg border bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-xl font-semibold">Register</h2>
       {error && <div className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</div>}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -244,5 +250,7 @@ export default function Register() {
         </button>
       </form>
     </div>
+  </div>
+</div>
   );
 }

@@ -128,12 +128,16 @@ export default function Home() {
       <div>
 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4 w-full">
             <h2 className="text-2xl font-bold text-gray-900">All Products</h2>
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-              <select value={searchCategory} onChange={(e) => setSearchCategory(e.target.value)} className="w-full sm:w-auto rounded border px-3 py-2 text-sm flex-1 min-w-0">
+            <div className="w-full sm:w-auto">
+              <label htmlFor="home-category-filter" className="sr-only">Filter by category</label>
+              <select id="home-category-filter" value={searchCategory} onChange={(e) => {
+                const cat = e.target.value;
+                setSearchCategory(cat);
+                navigate(cat ? `/products?category=${encodeURIComponent(cat)}` : '/products');
+              }} className="w-full rounded border px-3 py-2 text-sm">
                 <option value="">All categories</option>
                 {MAIN_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <button onClick={() => navigate(searchCategory ? `/products?category=${encodeURIComponent(searchCategory)}` : '/products')} className="w-full sm:w-auto rounded bg-blue-600 px-4 py-2 text-sm text-white whitespace-nowrap">Search</button>
             </div>
             {user && user.role !== 'Buyer' && (
             <Link

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Pencil, Check, X, Eye, EyeOff } from 'lucide-react';
+import { Pencil, Check, X, Eye, EyeOff, Menu } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import ProductForm from '../components/product/ProductForm.jsx';
 import ImageUpload from '../components/ui/ImageUpload.jsx';
@@ -89,6 +89,7 @@ export default function MyProfile() {
   const { api, user, setUser } = useAuth();
   const navigate = useNavigate();
   const isSeller = user?.role === 'Seller' || user?.role === 'Both' || user?.role === 'Admin';
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [recentUsers, setRecentUsers] = useState([]);
   const [products, setProducts] = useState([]);
@@ -127,6 +128,22 @@ export default function MyProfile() {
   const [passwordError, setPasswordError] = useState('');
   const [passwordVisibility, setPasswordVisibility] = useState({ old: false, new: false, confirm: false });
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    bio: '',
+    phone: '',
+    avatar: '',
+    countryCode: '+1',
+    customCountryCode: '',
+    role: 'Buyer',
+    street: '',
+    apartment: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    country: '',
+    dateOfBirth: '',
+  });
   const avatarInputRef = useRef(null);
 
   const roleLabel = roleLabels[user?.role] || user?.role;
@@ -582,11 +599,22 @@ export default function MyProfile() {
         </div>
       )}
 
-      <div className="mx-auto max-w-7xl px-4 py-6">
+      <div className="mx-auto max-w-7xl px-4 pt-20 pb-6">
         <div className="flex flex-col lg:flex-row gap-6">
-          {/* Sidebar */}
-          <aside className="lg:w-64 flex-shrink-0 hidden lg:block">
-            <div className="space-y-1">
+          {/* Sidebar - Mobile: slide-over drawer, Desktop: fixed sidebar */}
+          <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-xl transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shadow-none lg:bg-transparent ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            {/* Mobile close button */}
+            <div className="lg:hidden p-4 border-b border-gray-200 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                className="p-2 rounded-lg hover:bg-gray-100 text-gray-500"
+                aria-label="Close sidebar"
+              >
+                <X size={24} />
+              </button>
+            </div>
+            <div className="space-y-1 p-4 lg:p-0">
               {navItems.map((item) => {
                 const active = activeView === item.key;
                 return (
@@ -598,6 +626,7 @@ export default function MyProfile() {
                       setEditing(null);
                       setMessage('');
                       setAlert('');
+                      setSidebarOpen(false);
                     }}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                       active
@@ -613,21 +642,40 @@ export default function MyProfile() {
             </div>
           </aside>
 
+          {/* Mobile sidebar backdrop */}
+          {sidebarOpen && (
+            <div
+              className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+              onClick={() => setSidebarOpen(false)}
+              aria-hidden="true"
+            />
+          )}
+
           {/* Main content */}
-          <main className="flex-1">
-            <header className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-2">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  {activeView === 'overview' && 'Overview'}
-                  {activeView === 'products' && 'My ads'}
-                  {activeView === 'orders' && 'Orders'}
-                  {activeView === 'available' && 'Available Products'}
-                  {activeView === 'favorites' && 'My favorites'}
-                  {activeView === 'profile' && 'Edit profile'}
-                </h1>
-                <p className="text-sm text-gray-500">
-                  Welcome back, {user?.name}. Manage your store from here.
-                </p>
+          <main className="flex-1 lg:pt-0 pt-4">
+            <header className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-2 mt-4">
+              <div className="flex items-center gap-4">
+                {/* Mobile sidebar toggle */}
+                <button
+                  className="lg:hidden p-2 rounded-lg hover:bg-gray-100 text-gray-600"
+                  onClick={() => setSidebarOpen(true)}
+                  aria-label="Open sidebar"
+                >
+                  <Menu size={24} />
+                </button>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    {activeView === 'overview' && 'Overview'}
+                    {activeView === 'products' && 'My ads'}
+                    {activeView === 'orders' && 'Orders'}
+                    {activeView === 'available' && 'Available Products'}
+                    {activeView === 'favorites' && 'My favorites'}
+                    {activeView === 'profile' && 'Edit profile'}
+                  </h1>
+                  <p className="text-sm text-gray-500">
+                    Welcome back, {user?.name}. Manage your store from here.
+                  </p>
+                </div>
               </div>
               {isSeller && activeView === 'products' && (
                 <Link

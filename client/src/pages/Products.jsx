@@ -222,7 +222,7 @@ export default function Products() {
   return (
     <div className="flex flex-col gap-6 md:flex-row">
       <aside className="md:w-64 shrink-0">
-        <div className="rounded-lg border bg-white p-4 shadow-sm">
+        <div className="rounded-lg border bg-white p-4 shadow-sm sticky top-20 h-fit">
           <h2 className="mb-3 text-lg font-semibold">Filters</h2>
           <div className="mb-4">
             <button
@@ -295,7 +295,7 @@ export default function Products() {
               options={CATEGORIES}
               allowCustom={false}
               placeholder="All categories…"
-              inputClass="w-full rounded border px-3 py-2 text-sm"
+              inputClass="w-full rounded border px-3 py-2 text-sm pr-10"
             />
           </div>
           <div className="mb-4">
@@ -537,12 +537,12 @@ export default function Products() {
         </div>
       </aside>
 
-      <section className="flex-1">
+      <section className="flex-1 pt-6 md:pt-0">
         {error && (
           <div className="mb-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</div>
         )}
         {loading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="animate-pulse rounded-lg border bg-white p-4 shadow-sm">
                 <div className="mb-3 h-40 rounded bg-gray-200" />
@@ -558,25 +558,25 @@ export default function Products() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((p) => (
+<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+{filtered.map((p) => (
                 <article
                   key={p._id}
-                  className="overflow-hidden rounded-lg border bg-white shadow-sm transition hover:shadow-md cursor-pointer"
+                  className="overflow-hidden rounded-lg border bg-white shadow-sm transition hover:shadow-md cursor-pointer flex flex-col h-full"
                   onClick={() => navigate(`/products/${p._id}`)}
                 >
-                  <div className="relative">
+                  <div className="relative h-44 bg-gray-50 flex-shrink-0">
                     <img
                       src={(p.images?.[0]?.url ?? p.images?.[0]) || 'https://placehold.co/400x300?text=No+Image'}
                       alt={p.title}
-                      className="h-44 w-full object-contain"
+                      className="h-full w-full object-contain object-center"
                       loading="lazy"
                     />
                     <div className="absolute right-2 top-2">
-                      <FavoriteHeartButton product={p} />
-                    </div>
+                    <FavoriteHeartButton product={p} />
                   </div>
-                  <div className="p-4">
+                  </div>
+                  <div className="p-4 flex flex-col flex-grow">
                     {p.seller && (
                       <div className="mb-1 flex items-center gap-1.5 text-xs text-gray-500">
                          <span
@@ -597,40 +597,42 @@ export default function Products() {
                     )}
                     <h3 className="mb-1 truncate text-base font-semibold">{p.title}</h3>
                     <p className="mb-2 line-clamp-2 text-sm text-gray-600">{p.description}</p>
-                    <div className="flex items-center justify-between">
+<div className="flex items-center justify-between">
                        <span className="text-lg font-bold text-blue-600">{p.price} {p.currency === 'SEK' ? 'sek' : p.currency.toLowerCase()}</span>
-                      <span className="text-xs text-gray-500">Stock: {p.inventory}</span>
-                    </div>
-                     <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-                        cart.push(p);
-                        localStorage.setItem('cart', JSON.stringify(cart));
-                        alert('Added to cart');
-                      }}
-                      className="mt-3 w-full rounded bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
-                    >
-                      Add to Cart
-                    </button>
-                    {user && p.seller?._id !== user._id && (
+                       <span className="text-xs text-gray-500">Stock: {p.inventory}</span>
+                     </div>
+                     <div className="mt-auto space-y-2">
                       <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate('/messaging');
-                          api.post('/api/conversations', {
-                            listingId: p._id,
-                            recipientId: p.seller._id,
-                          }).catch(() => {});
-                        }}
-                        className="mt-2 w-full rounded border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-                      >
-                        Message Seller
-                      </button>
-                    )}
-                  </div>
+                       type="button"
+                       onClick={(e) => {
+                         e.stopPropagation();
+                         const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                         cart.push(p);
+                         localStorage.setItem('cart', JSON.stringify(cart));
+                         alert('Added to cart');
+                       }}
+                       className="mt-3 w-full rounded bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                     >
+                       Add to Cart
+                     </button>
+                     {user && p.seller?._id !== user._id && (
+                       <button
+                         type="button"
+                         onClick={(e) => {
+                           e.stopPropagation();
+                           navigate('/messaging');
+                           api.post('/api/conversations', {
+                             listingId: p._id,
+                             recipientId: p.seller._id,
+                           }).catch(() => {});
+                         }}
+                         className="w-full rounded border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                       >
+                         Message Seller
+                       </button>
+                     )}
+                     </div>
+                   </div>
                 </article>
               ))}
             </div>
