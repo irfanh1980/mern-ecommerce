@@ -85,13 +85,13 @@ export default function SellerProfile() {
         <div className="lg:col-span-2 space-y-6">
           {/* Hero card */}
           <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-            <div className="h-32 bg-gradient-to-r from-blue-600 to-indigo-600" />
-            <div className="relative px-6 pb-6">
+            <div className="relative z-0 h-32 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-t-2xl" />
+            <div className="relative z-10 px-6 pb-6">
               <div className="-mt-10 flex items-end gap-4">
                 {seller?.avatar ? (
-                  <img src={seller.avatar} alt={seller.name} className="h-20 w-20 rounded-full border-4 border-white object-cover" />
+                  <img src={seller.avatar} alt={seller.name} className="relative z-20 h-20 w-20 rounded-full border-4 border-white object-cover shadow-lg" />
                 ) : (
-                  <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-blue-600 text-2xl font-bold text-white">
+                  <div className="relative z-20 flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-blue-600 text-2xl font-bold text-white shadow-lg">
                     {initials}
                   </div>
                 )}
@@ -181,7 +181,7 @@ export default function SellerProfile() {
             </div>
             <div className="mb-3 space-y-2">
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Product Moderation</p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-1.5">
                 <button onClick={() => sendCopilotQuery('Audit and check verification status of all products')} className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition-all">📦 Audit Listings</button>
                 <button onClick={() => handleProductAction(products[0]?._id, 'VERIFY_PRODUCT')} className="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg font-medium transition-all">✅ Approve First Item</button>
                 <button onClick={() => handleProductAction(products[0]?._id, 'REJECT_PRODUCT')} className="text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-1.5 rounded-lg font-medium transition-all">❌ Reject First Item</button>

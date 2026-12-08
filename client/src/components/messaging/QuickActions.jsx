@@ -31,7 +31,7 @@ export default function QuickActions({
   return (
     <div className="bg-white border-t border-gray-100 p-3 space-y-3">
       {/* Quick Reply Chips */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2 overflow-x-auto whitespace-nowrap pb-1">
         {replies.map((reply, idx) => (
           <button
             key={idx}

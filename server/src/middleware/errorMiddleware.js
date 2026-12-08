@@ -3,6 +3,7 @@ export const asyncHandler = (fn) => (req, res, next) => {
 };
 
 export const errorMiddleware = (err, req, res, next) => {
+  console.error('Server error:', err);
   let error = { ...err };
   error.message = err.message;
 

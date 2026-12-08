@@ -191,7 +191,7 @@ export default function AdminDashboard() {
   if (user?.role !== 'Admin') return <div className="p-6 text-center text-red-600">Access denied. Admins only.</div>;
 
   return (
-    <div className="space-y-6">
+    <div className="pt-12 sm:pt-14 pb-6 px-4 sm:px-6 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Admin Panel</h1>
@@ -202,7 +202,7 @@ export default function AdminDashboard() {
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition ${
+              className={`whitespace-nowrap px-3 py-2 rounded-md text-sm font-medium transition ${
                 tab === t.key
                   ? 'bg-blue-600 text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -216,7 +216,7 @@ export default function AdminDashboard() {
 
       {/* My profile Stats Tab */}
       {tab === 'stats' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 gap-4">
           <StatCard title="Total Users" value={stats.totalUsers} icon="👥" color="bg-blue-500" />
           <StatCard title="Total Products" value={stats.totalProducts} icon="📦" color="bg-green-500" />
           <StatCard title="Total Orders" value={stats.totalOrders} icon="🛒" color="bg-purple-500" />
@@ -605,10 +605,10 @@ export default function AdminDashboard() {
 
 function StatCard({ title, value, icon, color }) {
   return (
-    <div className={`${color} rounded-lg p-4 text-white`}>
-      <div className="text-2xl mb-1">{icon}</div>
-      <div className="text-2xl font-bold">{value}</div>
-      <p className="text-opacity-80 text-sm mt-1">{title}</p>
+    <div className={`${color} rounded-lg p-3.5 sm:p-4 text-white`}>
+      <div className="text-xl sm:text-2xl mb-1">{icon}</div>
+      <div className="text-xl sm:text-2xl font-bold">{value}</div>
+      <p className="text-opacity-80 text-xs sm:text-sm mt-1">{title}</p>
     </div>
   );
 }

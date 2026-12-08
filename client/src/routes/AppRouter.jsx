@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import Navbar from '../components/layout/Navbar.jsx';
 import Breadcrumbs from '../components/layout/Breadcrumbs.jsx';
@@ -22,10 +22,12 @@ import Messaging from '../pages/Messaging.jsx';
 
 
 export default function AppRouter() {
+  const location = useLocation();
+  const isMessaging = location.pathname === '/messaging';
   return (
     <>
       <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-6">
+       <main className={`mx-auto max-w-7xl px-4 ${isMessaging ? 'py-0' : 'py-6'} flex flex-col overflow-hidden ${isMessaging ? 'h-[calc(100dvh-64px)]' : ''}`}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<Products />} />

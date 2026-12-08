@@ -7,8 +7,13 @@ export default function ConversationListItem({
   const otherParticipant = conversation.participants.find(
     (p) => p._id.toString() !== currentUserId.toString()
   );
-  const unreadCount = conversation.unreadCount?.[currentUserId.toString()] || 0;
   const listing = conversation.listing;
+  const unreadCount = conversation.unreadCount?.[currentUserId.toString()] || 0;
+  const cleanName = (name) => (name || 'Unknown').replace(/\s*\(THE ADMIN\)$/i, '').trim();
+  const lastMessage = conversation.lastMessage?.content || listing?.title || 'Conversation';
+  const lastTime = conversation.lastMessage?.createdAt
+    ? new Date(conversation.lastMessage.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : '';
 
   return (
     <button
@@ -30,16 +35,19 @@ export default function ConversationListItem({
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between mb-0.5">
           <h4 className="font-semibold text-gray-900 truncate">
-            {otherParticipant?.name || 'Unknown'}
+            {cleanName(otherParticipant?.name)}
           </h4>
-          {unreadCount > 0 && (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs text-white">
-              {unreadCount}
-            </span>
-          )}
+          <div className="flex items-center gap-1">
+            {lastTime && <span className="text-xs text-gray-400">{lastTime}</span>}
+            {unreadCount > 0 && (
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs text-white">
+                {unreadCount}
+              </span>
+            )}
+          </div>
         </div>
         <p className="text-sm text-gray-600 truncate">
-          {listing?.title || 'Conversation'}
+          {lastMessage}
         </p>
       </div>
     </button>

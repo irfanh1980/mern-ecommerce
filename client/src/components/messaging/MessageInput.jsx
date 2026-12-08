@@ -2,7 +2,15 @@ import { useState, useRef, useEffect } from 'react';
 
 export default function MessageInput({ onSend, disabled }) {
   const [content, setContent] = useState('');
+  const [isMobile, setIsMobile] = useState(false);
   const textareaRef = useRef(null);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -29,7 +37,7 @@ export default function MessageInput({ onSend, disabled }) {
           value={content}
           onChange={(e) => setContent(e.target.value)}
           onKeyDown={handleSubmit}
-          placeholder="Write a message... (Enter to send, Shift+Enter for new line)"
+          placeholder={isMobile ? 'Write a message...' : 'Write a message... (Enter to send, Shift+Enter for new line)'}
           disabled={disabled}
           rows={1}
           className="w-full rounded-2xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none bg-gray-50 disabled:bg-gray-100 disabled:cursor-not-allowed"

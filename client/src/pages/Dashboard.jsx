@@ -24,6 +24,8 @@ const initials = (name = '') =>
 const formatDate = (value) =>
   value ? new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
+const cleanDisplayName = (name = '') => name.replace(/\s*\(THE ADMIN\)$/i, '').trim();
+
 const currencySymbols = { SEK: 'kr', USD: '$', EUR: '€' };
 
 const formatPrice = (price, currency) => {
@@ -602,7 +604,7 @@ export default function MyProfile() {
       <div className="mx-auto max-w-7xl px-4 pt-20 pb-6">
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar - Mobile: slide-over drawer, Desktop: fixed sidebar */}
-          <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-xl transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shadow-none lg:bg-transparent ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-xl rounded-r-xl transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shadow-none lg:bg-transparent ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
             {/* Mobile close button */}
             <div className="lg:hidden p-4 border-b border-gray-200 flex justify-end">
               <button
@@ -645,7 +647,7 @@ export default function MyProfile() {
           {/* Mobile sidebar backdrop */}
           {sidebarOpen && (
             <div
-              className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+              className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm lg:hidden"
               onClick={() => setSidebarOpen(false)}
               aria-hidden="true"
             />
@@ -657,11 +659,13 @@ export default function MyProfile() {
               <div className="flex items-center gap-4">
                 {/* Mobile sidebar toggle */}
                 <button
-                  className="lg:hidden p-2 rounded-lg hover:bg-gray-100 text-gray-600"
+                  type="button"
+                  className="lg:hidden inline-flex items-center gap-2 rounded-xl bg-gray-100 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-200 transition-colors"
                   onClick={() => setSidebarOpen(true)}
-                  aria-label="Open sidebar"
+                  aria-label="Open menu"
                 >
-                  <Menu size={24} />
+                  <Menu size={20} />
+                  <span>Menu</span>
                 </button>
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">
@@ -673,7 +677,7 @@ export default function MyProfile() {
                     {activeView === 'profile' && 'Edit profile'}
                   </h1>
                   <p className="text-sm text-gray-500">
-                    Welcome back, {user?.name}. Manage your store from here.
+                    Welcome back, {cleanDisplayName(user?.name)}. Manage your store from here.
                   </p>
                 </div>
               </div>
@@ -743,7 +747,7 @@ export default function MyProfile() {
                         onChange={handleAvatarChange}
                       />
                       <div>
-                        <h2 className="text-lg font-semibold">Welcome back, {user?.name}!</h2>
+                        <h2 className="text-lg font-semibold">Welcome back, {cleanDisplayName(user?.name)}!</h2>
                         <p className="text-sm text-gray-500">
                           Member since {formatDate(user?.createdAt)} · {roleLabel || 'Account'}
                         </p>
@@ -960,7 +964,7 @@ export default function MyProfile() {
                     <div className="space-y-2">
                       <p className="text-xs font-bold uppercase tracking-wide text-gray-700">Date of birth</p>
                       {!editingDob ? (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 cursor-pointer" onClick={startEditDob}>
                           <span className="text-sm text-gray-700">{user?.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString() : '—'}</span>
                           <button
                             type="button"
@@ -1063,7 +1067,7 @@ export default function MyProfile() {
                     <div className="space-y-2">
                       <p className="text-xs font-bold uppercase tracking-wide text-gray-700">About you</p>
                       {!editingBio ? (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 cursor-pointer" onClick={startEditBio}>
                           <span className="text-sm text-gray-700">{user?.bio?.trim() ? user.bio : 'No bio added yet.'}</span>
                           <button
                             type="button"

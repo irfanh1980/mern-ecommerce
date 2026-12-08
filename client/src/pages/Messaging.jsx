@@ -39,7 +39,7 @@ export default function Messaging() {
   const [newConversationLoading, setNewConversationLoading] = useState(false);
   const messagesEndRef = useRef(null);
   const socketRef = useRef(null);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showConversationList, setShowConversationList] = useState(true);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
@@ -109,7 +109,14 @@ export default function Messaging() {
     };
   }, []);
 
-  // Handle joining/leaving conversation rooms when activeConversation changes
+  // Auto-select conversation from URL thread param
+  useEffect(() => {
+    const threadId = searchParams.get('thread');
+    if (threadId && conversations.length > 0 && !activeConversation) {
+      const found = conversations.find((c) => c._id === threadId);
+      if (found) setActiveConversation(found);
+    }
+  }, [conversations, searchParams, activeConversation]);
   useEffect(() => {
     if (activeConversation) {
       fetchMessages(activeConversation._id);
@@ -164,10 +171,11 @@ const fetchConversations = async () => {
     }
   };
 
-  const handleSelectConversation = async (conversation) => {
+   const handleSelectConversation = async (conversation) => {
     setActiveConversation(conversation);
     setMessages([]);
     setLoading(true);
+    setSearchParams({ thread: conversation._id });
   };
    
   const handleSendMessage = async (content) => {
@@ -307,7 +315,7 @@ const fetchConversations = async () => {
   return (
     <div className="h-screen flex flex-col bg-white">
       {/* Main Navbar - Fixed at top */}
-      <header className="border-b border-gray-200 bg-white px-6 py-4 pt-6 sm:pt-4 shadow-sm sticky top-0 z-40">
+       <header className={`border-b border-gray-200 bg-white px-6 py-4 pt-6 sm:pt-4 shadow-sm sticky top-[64px] z-40 ${activeConversation ? 'hidden md:block' : ''}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             {/* Mobile: hamburger to open conversation list when not in a conversation */}
@@ -323,7 +331,7 @@ const fetchConversations = async () => {
             )}
             {/* Mobile: back button when in a conversation */}
             {/* Removed duplicate; handled in chat header */}
-            <div className="mt-6">
+            <div className="mt-1">
               <h1 className="text-lg font-semibold text-gray-900">Messages</h1>
               <p className="text-sm text-gray-500">
                 {activeConversation ? '' : 'Select a conversation to start messaging'}
@@ -331,11 +339,6 @@ const fetchConversations = async () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span
-              className={`mt-10 flex h-6 w-6 items-center justify-center rounded-full ${unreadCount > 0 ? 'bg-red-500' : 'bg-gray-300'} text-xs font-medium ${unreadCount > 0 ? 'text-white' : 'text-gray-600'}`}
-            >
-              {unreadCount > 0 ? unreadCount : '—'}
-            </span>
           </div>
         </div>
       </header>
@@ -362,7 +365,7 @@ const fetchConversations = async () => {
       )}
 
       {/* Main content area - flex-1 fills remaining viewport */}
-      <div className="flex-1 overflow-hidden flex relative" style={{ height: `calc(100vh - ${navbarHeight + safetyBannerHeight}px)` }}>
+       <div className="flex-1 overflow-hidden flex relative" style={{ height: 'calc(100dvh - 64px)' }}>
         {/* ===== SIDEBAR / CONVERSATION LIST ===== */}
         {/* Mobile: slide-over drawer | Desktop: fixed sidebar */}
         <aside
@@ -375,7 +378,7 @@ const fetchConversations = async () => {
           }`}
           style={{ top: `${navbarHeight + safetyBannerHeight}px`, height: `calc(100vh - ${navbarHeight + safetyBannerHeight}px)` }}
         >
-          <div className="px-4 py-3 border-b border-gray-100 flex-shrink-0 mt-36 md:mt-6">
+          <div className="px-4 py-3 border-b border-gray-100 flex-shrink-0 md:mt-6">
           </div>
           {loading ? (
             <div className="p-4 flex-shrink-0">
@@ -387,7 +390,7 @@ const fetchConversations = async () => {
               <p className="text-sm text-gray-500">No conversations yet.</p>
             </div>
           ) : (
-            <ul className="divide-y divide-gray-100 overflow-y-auto flex-1 min-h-0">
+            <ul className="divide-y divide-gray-100 overflow-y-auto flex-1 min-h-0 mt-20">
               {conversations.map((c) => (
                 <ConversationListItem
                   key={c._id}
@@ -412,7 +415,7 @@ const fetchConversations = async () => {
         )}
 
         {/* ===== CHAT VIEW ===== */}
-        <div className="flex-1 flex flex-col bg-white min-w-0" style={{ height: `calc(100vh - ${navbarHeight + safetyBannerHeight}px)` }}>
+         <div className="flex-1 flex flex-col bg-white min-w-0" style={{ height: 'calc(100dvh - 64px)' }}>
           {/* Empty state - no conversation selected */}
           {!activeConversation ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-6">
@@ -427,20 +430,20 @@ const fetchConversations = async () => {
           ) : (
             <div className="flex-1 flex flex-col min-h-0">
               {/* Chat Header - Sticky at top of chat area */}
-              <header className="border-b border-gray-200 bg-white px-4 py-3 sticky top-0 z-20 flex-shrink-0">
-                <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+               <header className="border-b border-gray-200 bg-white px-3 py-2 sticky top-[64px] z-30 flex-shrink-0">
+                 <div className="flex items-center justify-between gap-2 mt-6">
                   {/* Back button - mobile AND desktop */}
                   <button
                     type="button"
                     onClick={handleBackToList}
-                    className={`p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors mt-1 ${isMobile ? 'lg:hidden' : 'hidden lg:flex'}`}
+                     className="p-2 rounded-lg hover:bg-gray-100 text-gray-600 transition-colors mt-1 md:hidden"
                     aria-label="Back to conversations"
                   >
                     <ArrowLeft size={isMobile ? 24 : 20} />
                   </button>
                   
                   {/* User avatar/initials */}
-                  <div className="flex-shrink-0 ml-1">
+                   <div className="flex-shrink-0 ml-1 hidden md:block">
                     {(() => {
                       const otherParticipant = activeConversation.participants?.find(p => p._id !== user._id);
                       const avatar = otherParticipant?.avatar;
@@ -488,7 +491,7 @@ const fetchConversations = async () => {
                         to={`/products/${activeConversation.listing._id}`}
                         className="block group"
                       >
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-2.5 rounded-xl bg-gray-50 border border-gray-100 hover:bg-gray-100 hover:border-gray-200 transition-colors">
+                         <div className="flex flex-row sm:flex-row sm:items-center gap-3 p-2.5 rounded-xl bg-gray-50 border border-gray-100 hover:bg-gray-100 hover:border-gray-200 transition-colors">
                           {/* Thumbnail */}
                           <div className="flex-shrink-0 h-14 w-14 rounded-lg overflow-hidden bg-gray-100">
                             {activeConversation.listing.images?.[0]?.url ? (
@@ -516,9 +519,9 @@ const fetchConversations = async () => {
                               {activeConversation.listing.title}
                             </p>
                             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-1">
-                              <span className="text-sm font-semibold text-blue-600">
-                                {activeConversation.listing.price} {activeConversation.listing.currency === 'SEK' ? 'kr' : activeConversation.listing.currency.toLowerCase()}
-                              </span>
+                               <span className="text-sm font-semibold text-blue-600 whitespace-nowrap">
+                                 {Number(activeConversation.listing.price).toLocaleString()} {activeConversation.listing.currency === 'SEK' ? 'kr' : activeConversation.listing.currency.toUpperCase()}
+                               </span>
                               {/* Status pill */}
                               {(() => {
                                 const status = activeConversation.listing.status || (activeConversation.listing.isActive ? 'Available' : 'Sold');

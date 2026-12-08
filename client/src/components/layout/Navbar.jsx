@@ -1,5 +1,5 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { PlusCircle, MessageCircle, User, Menu, X, ShoppingCart } from 'lucide-react';
+import { PlusCircle, MessageCircle, User, Menu, X, ShoppingCart, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useEffect, useState } from 'react';
 
@@ -10,13 +10,15 @@ export default function Navbar() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const isActive = (to) => location.pathname === to;
+
   const handleLogout = async () => {
     await logout();
     window.location.href = '/';
   };
 
   const fetchUnreadCount = async () => {
-    if (!user) return;
+    if (!user || !token) return;
     try {
       const { data } = await api.get('/api/conversations/unread-count');
       setUnreadCount(data.unreadCount || 0);
@@ -32,6 +34,17 @@ export default function Navbar() {
       return () => clearInterval(interval);
     }
   }, [user, api]);
+
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [mobileMenuOpen]);
+
+  const activeClasses = 'text-blue-400';
 
   const navLinks = (
     <>
@@ -52,32 +65,36 @@ export default function Navbar() {
           </Link>
         )}
         {user && (
-              <Link to="/cart" onClick={() => setMobileMenuOpen(false)} className={`hover:text-gray-300 hover:underline ${location.pathname === '/cart' ? 'text-blue-400' : ''} flex items-center gap-1 whitespace-nowrap`}>
+              <Link to="/cart" onClick={() => setMobileMenuOpen(false)} className={`hover:text-gray-300 hover:underline flex items-center gap-1 whitespace-nowrap ${isActive('/cart') ? activeClasses : ''}`} aria-current={isActive('/cart') ? 'page' : undefined}>
                 <ShoppingCart size={18} /> Cart
               </Link>
             )}
         </>
       )}
           {user?.role?.toLowerCase() === 'admin' && (
-            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className={`hover:text-gray-300 hover:underline ${location.pathname === '/admin' ? 'text-blue-400' : ''} whitespace-nowrap`}>Control Center</Link>
+            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} className={`hover:text-gray-300 hover:underline flex items-center gap-1 whitespace-nowrap ${isActive('/admin') ? activeClasses : ''}`} aria-current={isActive('/admin') ? 'page' : undefined}>
+              <ShieldCheck size={18} /> Control Center
+            </Link>
           )}
           {user && (
-        <>
-            <Link to="/my-profile" onClick={() => setMobileMenuOpen(false)} className={`hover:text-gray-300 hover:underline ${location.pathname === '/my-profile' ? 'text-blue-400' : ''} whitespace-nowrap`}>My profile</Link>
-          <button
-            onClick={handleLogout}
-            className="rounded bg-red-600 px-3 py-1 text-sm hover:bg-red-700 w-full text-left"
-          >
-            Logout
-          </button>
-        </>
-      )}
+            <>
+              <Link to="/my-profile" onClick={() => setMobileMenuOpen(false)} className={`hover:text-gray-300 hover:underline flex items-center gap-1 whitespace-nowrap ${isActive('/my-profile') ? activeClasses : ''}`} aria-current={isActive('/my-profile') ? 'page' : undefined}>
+                <User size={18} /> My profile
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="rounded bg-red-600 px-3 py-1 text-sm hover:bg-red-700 w-full text-left"
+              >
+                Logout
+              </button>
+            </>
+          )}
       {!user && (
         <>
           {location.pathname !== '/' && location.pathname !== '/login' && (
             <>
-              <Link to="/login" onClick={() => setMobileMenuOpen(false)} className={`hover:text-gray-300 hover:underline ${location.pathname === '/login' ? 'text-blue-400' : ''} whitespace-nowrap`}>Login</Link>
-              <Link to="/register" onClick={() => setMobileMenuOpen(false)} className={`rounded bg-blue-600 px-3 py-1 text-sm hover:bg-blue-700 ${location.pathname === '/register' ? 'bg-blue-800' : ''} whitespace-nowrap`}>
+              <Link to="/login" onClick={() => setMobileMenuOpen(false)} className={`hover:text-gray-300 hover:underline whitespace-nowrap ${isActive('/login') ? activeClasses : ''}`} aria-current={isActive('/login') ? 'page' : undefined}>Login</Link>
+              <Link to="/register" onClick={() => setMobileMenuOpen(false)} className={`rounded bg-blue-600 px-3 py-1 text-sm hover:bg-blue-700 whitespace-nowrap ${isActive('/register') ? activeClasses : ''}`} aria-current={isActive('/register') ? 'page' : undefined}>
                 Register
               </Link>
             </>
@@ -112,9 +129,16 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-gray-900 border-t border-gray-800 px-4 py-4 space-y-3">
-          {navLinks}
-        </div>
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm md:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="md:hidden bg-gray-900 border-t border-gray-800 px-4 py-4 space-y-3 relative z-50">
+            {navLinks}
+          </div>
+        </>
       )}
     </nav>
   );

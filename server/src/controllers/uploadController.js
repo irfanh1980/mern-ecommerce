@@ -39,8 +39,8 @@ export const uploadImages = asyncHandler(async (req, res) => {
       public_id: r.public_id,
     }));
     res.status(200).json({ success: true, data: { images } });
-  } catch (err) {
-    console.error('Cloudinary upload error:', err);
-    throw err;
-  }
+   } catch (err) {
+     console.error('Cloudinary upload error:', err);
+     return res.status(500).json({ success: false, message: err?.message || 'Upload failed' });
+   }
 });
